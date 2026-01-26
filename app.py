@@ -262,8 +262,7 @@ with st.sidebar:
                     else:
                         credential = DefaultAzureCredential()
                         credential.get_token("https://management.azure.com/.default")
-                    
-                    # List subscriptions
+                      # List subscriptions
                     sub_client = SubscriptionClient(credential)
                     subs = list(sub_client.subscriptions.list())
                     if not subs and auth_method == "Interactive Browser":
@@ -303,32 +302,40 @@ with st.sidebar:
     else:
         st.success(f"Authenticated as {st.session_state.user_email}")
         st.markdown("### 📋 Resource Management")
-        menu_option = st.radio(
-            "Select Function",
-            [
-                "🏠 Dashboard",
-                "📁 Resource Groups",
-                "💻 Virtual Machines",
-                "🔒 Network Security Groups",
-                "🌐 App Services",
-                "💾 Storage Accounts",
-                "🌍 Public IP Addresses",
-                "🚪 Application Gateways",
-                "🗄️ SQL Servers & Databases",
-                "💰 Azure Advisor (Cost)",
-                "🔄 VM Backups",
-                "📊 Resource Graph Explorer",
-                "🚨 Azure Monitor Alerts",
-                "📈 Azure Monitor Metrics",
-                "📖 Technical Documentation"
-            ],
-            index=0
-        )
-        if st.session_state.get('authenticated'):
-            try:
-                st.session_state.menu_option = menu_option
-            except Exception:
-                pass
+        st.markdown("**Select Function:**")
+        
+        # Define all function options
+        functions = [
+            ("🏠 Dashboard", "dashboard"),
+            ("📁 Resource Groups", "resource_groups"),
+            ("💻 Virtual Machines", "virtual_machines"),
+            ("🔒 Network Security Groups", "network_security_groups"),
+            ("🌐 App Services", "app_services"),
+            ("💾 Storage Accounts", "storage_accounts"),
+            ("🌍 Public IP Addresses", "public_ip_addresses"),
+            ("🚪 Application Gateways", "application_gateways"),
+            ("🗄️ SQL Servers & Databases", "sql_servers"),
+            ("💰 Azure Advisor (Cost)", "azure_advisor"),
+            ("🔄 VM Backups", "vm_backups"),
+            ("📊 Resource Graph Explorer", "resource_graph"),
+            ("🚨 Azure Monitor Alerts", "monitor_alerts"),
+            ("📈 Azure Monitor Metrics", "monitor_metrics"),
+            ("📖 Technical Documentation", "technical_docs")
+        ]
+        
+        # Create function buttons with visual feedback for active button
+        for func_label, func_id in functions:
+            is_active = st.session_state.get('menu_option', "🏠 Dashboard") == func_label
+            button_type = "primary" if is_active else "secondary"
+            
+            if st.button(
+                func_label,
+                key=f"btn_{func_id}",
+                use_container_width=True,
+                type=button_type
+            ):
+                st.session_state.menu_option = func_label
+                st.rerun()
 
 # Ensure a safe default for menu_option outside the sidebar
 if not st.session_state.get('authenticated'):
